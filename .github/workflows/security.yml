@@ -41,9 +41,12 @@ jobs:
           tool: cargo-audit@0.22.2
 
       - name: Audit committed Cargo.lock
-        # unmaintained, unsound and yanked advisories are warnings, which leave
-        # cargo audit's exit status at 0 while it prints them.
-        run: cargo audit --file Cargo.lock --deny warnings
+        # Chrono types are part of the public Rust date/time API, and RustSec
+        # lists no patched release for this maintenance advisory.
+        run: |
+          advisory=RUSTSEC-2026-0543
+          echo "::notice title=Cargo audit exception::$advisory (Chrono maintenance) is accepted to preserve the public Rust date/time API."
+          cargo audit --file Cargo.lock --deny warnings --ignore "$advisory"
 
   npm-audit:
     name: npm audit (web)

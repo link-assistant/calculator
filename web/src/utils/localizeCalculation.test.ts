@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { TFunction } from 'i18next';
+import { createInstance, type TFunction } from 'i18next';
 import type { CalculationResult } from '../types';
 import { localizeCalculationSteps, translateCalculationStep } from './localizeCalculation';
 
 function makeTranslator(translations: Record<string, string>): TFunction {
-  return ((key: string, options?: Record<string, unknown>) => {
-    let value = translations[key] || String(options?.defaultValue || key);
-    if (options) {
-      Object.entries(options).forEach(([name, replacement]) => {
-        value = value.replace(`{{${name}}}`, String(replacement));
-      });
-    }
-    return value;
-  }) as TFunction;
+  const i18n = createInstance();
+  void i18n.init({
+    lng: 'ru',
+    resources: { ru: { translation: translations } },
+    keySeparator: false,
+    initAsync: false,
+    interpolation: { escapeValue: false },
+  });
+  return i18n.getFixedT('ru');
 }
 
 describe('calculation step localization', () => {
